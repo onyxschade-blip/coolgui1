@@ -1,0 +1,114 @@
+-- main.lua - A cool interactive GUI demo in LÖVE2D
+
+function love.load()
+    love.window.setTitle("c00lgui grok")
+    love.graphics.setBackgroundColor(0.1, 0.1, 0.2)  -- Dark purple background
+    
+    -- GUI state
+    buttonHovered = false
+    buttonClicked = false
+    sliderValue = 50
+    checkbox = false
+    
+    -- Particles for cool effect
+    particles = {}
+    for i = 1, 100 do
+        table.insert(particles, {
+            x = math.random(0, 800),
+            y = math.random(0, 600),
+            vx = math.random(-50, 50) / 100,
+            vy = math.random(-50, 50) / 100,
+            life = math.random(100, 300)
+        })
+    end
+    
+    font = love.graphics.newFont(24)
+    smallFont = love.graphics.newFont(16)
+end
+
+function love.update(dt)
+    -- Update particles
+    for _, p in ipairs(particles) do
+        p.x = p.x + p.vx * dt * 100
+        p.y = p.y + p.vy * dt * 100
+        p.life = p.life - dt * 50
+        if p.life <= 0 then
+            p.x = math.random(0, 800)
+            p.y = math.random(0, 600)
+            p.life = math.random(100, 300)
+        end
+    end
+end
+
+function love.draw()
+    -- Draw animated particles
+    for _, p in ipairs(particles) do
+        love.graphics.setColor(0.5, 0.8, 1, p.life / 300)
+        love.graphics.circle("fill", p.x, p.y, 3)
+    end
+    
+    -- Title with rainbow effect
+    love.graphics.setFont(font)
+    local time = love.timer.getTime()
+    for i = 1, #"Cool Lua GUI" do
+        local hue = (time * 50 + i * 20) % 360
+        love.graphics.setColor(love.math.colorFromBytes(
+            math.floor(255 * (math.sin(hue / 360 * math.pi * 2) * 0.5 + 0.5)),
+            math.floor(255 * (math.sin((hue + 120) / 360 * math.pi * 2) * 0.5 + 0.5)),
+            math.floor(255 * (math.sin((hue + 240) / 360 * math.pi * 2) * 0.5 + 0.5))
+        ))
+        love.graphics.print(string.sub("Cool Lua GUI", i, i), 200 + i * 30, 50)
+    end
+    
+    love.graphics.setFont(smallFont)
+    love.graphics.setColor(1, 1, 1)
+    love.graphics.print("Welcome to this awesome demo!", 250, 120)
+    
+    -- Button
+    local mx, my = love.mouse.getPosition()
+    buttonHovered = mx > 300 and mx < 500 and my > 200 and my < 260
+    love.graphics.setColor(buttonHovered and {0.2, 0.8, 0.2} or {0.1, 0.7, 0.1})
+    love.graphics.rectangle("fill", 300, 200, 200, 60, 20, 20)
+    love.graphics.setColor(1, 1, 1)
+    love.graphics.printf("Click Me!", 300, 220, 200, "center")
+    if buttonClicked then
+        love.graphics.print("You clicked it! 🎉", 320, 280)
+    end
+    
+    -- Slider
+    love.graphics.setColor(0.4, 0.4, 0.4)
+    love.graphics.rectangle("fill", 200, 350, 400, 20)
+    love.graphics.setColor(0, 0.8, 1)
+    love.graphics.rectangle("fill", 200, 350, sliderValue * 4, 20)
+    love.graphics.setColor(1, 1, 1)
+    love.graphics.printf("Volume: " .. math.floor(sliderValue) .. "%", 200, 380, 400, "center")
+    
+    -- Checkbox
+    love.graphics.setColor(1, 1, 1)
+    love.graphics.rectangle("line", 300, 450, 30, 30)
+    if checkbox then
+        love.graphics.rectangle("fill", 305, 455, 20, 20)
+    end
+    love.graphics.print("Enable Cool Mode", 340, 455)
+end
+
+function love.mousepressed(x, y, button)
+    if button == 1 then
+        -- Button click
+        if x > 300 and x < 500 and y > 200 and y < 260 then
+            buttonClicked = not buttonClicked
+        end
+        
+        -- Checkbox
+        if x > 300 and x < 330 and y > 450 and y < 480 then
+            checkbox = not checkbox
+        end
+    end
+end
+
+function love.mousemoved(x, y, dx, dy)
+    -- Simple slider drag
+    if love.mouse.isDown(1) and y > 350 and y < 370 then
+        sliderValue = math.min(100, math.max(0, (x - 200) / 4))
+    end
+end
